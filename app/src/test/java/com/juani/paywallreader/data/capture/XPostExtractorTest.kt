@@ -81,6 +81,13 @@ class XPostExtractorTest {
         assertTrue(article.markdown.startsWith("# The Agentic Code Problem"))
         assertTrue(article.markdown.contains("_*ding*_"))
         assertTrue(article.markdown.contains("## Our tools were not built for how we work today."))
-        assertTrue(article.text.contains("Back in my day"))
+        assertEquals(
+            """
+                *ding*
+                Our tools were not built for how we work today.
+                Back in my day, we worked on one thing at a time.
+            """.trimIndent(),
+            article.text,
+        )
     }
 }
