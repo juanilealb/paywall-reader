@@ -52,6 +52,7 @@ import com.juani.paywallreader.ui.theme.PaywallReaderTheme
 import com.juani.paywallreader.ui.theme.PaywallReaderMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.net.URI
 import java.net.URL
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -218,7 +219,13 @@ fun BrowserFavicon(
     LaunchedEffect(url) {
         imageBitmap = withContext(Dispatchers.IO) {
             runCatching {
-                URL(url.toFaviconUrl()).openStream().use { BitmapFactory.decodeStream(it) }
+                val faviconUrl = url.toDirectFaviconUrl() ?: return@withContext null
+                URL(faviconUrl).openConnection().run {
+                    connectTimeout = FAVICON_TIMEOUT_MS
+                    readTimeout = FAVICON_TIMEOUT_MS
+                    useCaches = true
+                    getInputStream().use { BitmapFactory.decodeStream(it) }
+                }
             }.getOrNull()
         }
     }
@@ -267,8 +274,19 @@ private fun String.toDisplayHost(): String =
         .substringBefore("/")
         .removePrefix("www.")
 
-private fun String.toFaviconUrl(): String =
-    "https://www.google.com/s2/favicons?domain_url=${toDisplayHost()}&sz=64"
+private const val FAVICON_TIMEOUT_MS = 1_500
+
+internal fun String.toDirectFaviconUrl(): String? =
+    runCatching {
+        val sourceUri = URI(this)
+        val scheme = sourceUri.scheme
+            ?.lowercase()
+            ?.takeIf { it == "http" || it == "https" }
+            ?: return null
+        val authority = sourceUri.rawAuthority?.takeIf { it.isNotBlank() } ?: return null
+
+        URI(scheme, authority, "/favicon.ico", null, null).toString()
+    }.getOrNull()
 
 @Preview(showBackground = true)
 @Composable
