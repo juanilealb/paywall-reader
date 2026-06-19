@@ -57,6 +57,20 @@ class SourceRepositoryTest {
     }
 
     @Test
+    fun `addSource does not persist duplicate when insert races another writer`() = runTest {
+        sourceDao.beforeInsertSource = { source ->
+            sourceDao.beforeInsertSource = null
+            sourceDao.seed(source.copy(id = 1, name = "Concurrent"))
+        }
+
+        repository.addSource("News", "example.com")
+
+        assertEquals(1, sourceDao.entities.value.size)
+        assertEquals("Concurrent", sourceDao.entities.value.single().name)
+        assertEquals("https://example.com", sourceDao.entities.value.single().url)
+    }
+
+    @Test
     fun `createFolder persists empty folders`() = runTest {
         repository.createFolder("  Tech  ")
 
@@ -412,6 +426,7 @@ private class FakeSourceDao : SourceDao {
     private var nextId = 1L
     private var nextReadingId = 1L
     private var nextHistoryId = 1L
+    var beforeInsertSource: ((SourceEntity) -> Unit)? = null
 
     override fun getAll(): Flow<List<SourceEntity>> = entities
 
@@ -436,6 +451,7 @@ private class FakeSourceDao : SourceDao {
     override fun getHistoryItems(): Flow<List<HistoryEntity>> = historyItems
 
     override suspend fun insert(source: SourceEntity): Long {
+        beforeInsertSource?.invoke(source)
         if (countByUrl(source.url) > 0) {
             return -1
         }
