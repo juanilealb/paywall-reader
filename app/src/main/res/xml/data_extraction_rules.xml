@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <include
+        <exclude
             domain="database"
             path="paywall_reader.db" />
+        <exclude
+            domain="database"
+            path="paywall_reader.db-wal" />
+        <exclude
+            domain="database"
+            path="paywall_reader.db-shm" />
     </cloud-backup>
     <device-transfer>
         <include
