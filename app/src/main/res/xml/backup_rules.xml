@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <include
+    <exclude
         domain="database"
         path="paywall_reader.db" />
+    <exclude
+        domain="database"
+        path="paywall_reader.db-wal" />
+    <exclude
+        domain="database"
+        path="paywall_reader.db-shm" />
 </full-backup-content>
