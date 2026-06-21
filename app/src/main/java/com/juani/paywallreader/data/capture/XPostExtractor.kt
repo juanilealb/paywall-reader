@@ -292,7 +292,7 @@ object XPostExtractor {
         if (statusIndex <= 0 || statusIndex + 1 >= segments.size) return@runCatching null
         val handle = segments[statusIndex - 1]
         val statusId = segments[statusIndex + 1]
-        if (handle.isBlank() || statusId.none { it.isDigit() }) return@runCatching null
+        if (handle.isBlank() || !statusId.all { it.isDigit() }) return@runCatching null
         TweetUrl(handle = handle, statusId = statusId, canonicalUrl = "https://x.com/$handle/status/$statusId")
     }.getOrNull()
 

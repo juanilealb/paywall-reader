@@ -16,6 +16,13 @@ class XPostExtractorTest {
     }
 
     @Test
+    fun `canHandle rejects alphanumeric status ids`() {
+        assertFalse(XPostExtractor.canHandle("https://x.com/example/status/abc123"))
+        assertFalse(XPostExtractor.canHandle("https://x.com/example/status/123abc"))
+        assertTrue(XPostExtractor.canHandle("https://x.com/example/status/1234567890"))
+    }
+
+    @Test
     fun `fromOEmbedJson extracts readable tweet markdown`() {
         val article = XPostExtractor.fromOEmbedJson(
             requestedUrl = "https://twitter.com/Suryanshti777/status/2057854303499636946?s=20",
