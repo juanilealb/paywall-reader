@@ -36,7 +36,7 @@ fun validateSourceUrl(input: String): SourceUrlValidation {
             uri.path?.takeUnless { it == "/" },
             uri.query,
             uri.fragment,
-        ).toString().trimEnd('/')
+        ).toString()
     } else {
         candidate
     }

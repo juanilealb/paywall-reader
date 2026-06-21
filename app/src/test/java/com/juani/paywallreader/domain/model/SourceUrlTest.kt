@@ -45,6 +45,14 @@ class SourceUrlTest {
     }
 
     @Test
+    fun `preserves trailing slash on non-root path`() {
+        val result = validateSourceUrl("https://example.com/section/")
+
+        assertTrue(result.isValid)
+        assertEquals("https://example.com/section/", result.normalizedUrl)
+    }
+
+    @Test
     fun `normalizes scheme and host case`() {
         val result = validateSourceUrl("HTTPS://WWW.CLARIN.COM")
 
