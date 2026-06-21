@@ -485,9 +485,7 @@ object XPostExtractor {
     private fun String.markdownToPlainText(): String =
         lineSequence()
             .map { line ->
-                line.removePrefix("#")
-                    .removePrefix("##")
-                    .removePrefix("###")
+                line.replace(Regex("^#{1,6}\\s*"), "")
                     .replace(Regex("!\\[[^]]*]\\([^)]*\\)"), "")
                     .replace(Regex("\\[([^]]+)]\\([^)]*\\)"), "$1")
                     .replace("**", "")
