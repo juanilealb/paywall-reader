@@ -37,11 +37,19 @@ class SourceUrlTest {
     }
 
     @Test
-    fun `removes trailing slash`() {
+    fun `removes root path trailing slash`() {
         val result = validateSourceUrl("https://www.clarin.com/")
 
         assertTrue(result.isValid)
         assertEquals("https://www.clarin.com", result.normalizedUrl)
+    }
+
+    @Test
+    fun `preserves non-root path trailing slash`() {
+        val result = validateSourceUrl("https://example.com/section/")
+
+        assertTrue(result.isValid)
+        assertEquals("https://example.com/section/", result.normalizedUrl)
     }
 
     @Test
