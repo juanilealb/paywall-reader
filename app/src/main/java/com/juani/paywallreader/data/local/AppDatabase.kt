@@ -46,7 +46,7 @@ abstract class AppDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("DELETE FROM sources WHERE isDefault = 1")
                 DEFAULT_SOURCES.forEach { source ->
-                    db.insert("sources", 0, source.toContentValues())
+                    db.insert("sources", 0, source.toVersion1ContentValues())
                 }
             }
         }
@@ -279,6 +279,14 @@ private fun SourceEntity.toContentValues(): ContentValues =
         put("url", url)
         put("isDefault", isDefault)
         put("folderName", folderName)
+        put("createdAt", createdAt)
+    }
+
+private fun SourceEntity.toVersion1ContentValues(): ContentValues =
+    ContentValues().apply {
+        put("name", name)
+        put("url", url)
+        put("isDefault", isDefault)
         put("createdAt", createdAt)
     }
 
