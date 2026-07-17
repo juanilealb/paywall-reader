@@ -220,7 +220,7 @@ fun HeadlessArticleCaptureHost(
                                             sourceUrl = urlToCapture,
                                             sourceName = captureOriginalUrl.toDisplaySourceName(),
                                             onSaveForLater = onSaveForLater,
-                                            onCaptured = { onCaptureComplete(captureOriginalUrl) },
+                                            onCaptured = { onCaptureComplete(urlToCapture) },
                                         )
                                     },
                                     1_200L,
@@ -230,7 +230,7 @@ fun HeadlessArticleCaptureHost(
                                         if (!captureFinished) {
                                             captureFinished = true
                                             onCaptureStatusChange(captureOriginalUrl, CAPTURE_STATUS_FAILED)
-                                            onCaptureComplete(captureOriginalUrl)
+                                            onCaptureComplete(urlToCapture)
                                         }
                                     },
                                     12_000L,

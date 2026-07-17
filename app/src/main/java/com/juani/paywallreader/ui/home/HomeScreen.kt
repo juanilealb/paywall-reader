@@ -365,13 +365,16 @@ fun HomeRoute(
         },
         onCaptureStatusChange = viewModel::updateCaptureStatus,
         onCaptureComplete = { completedUrl ->
-            if (completedUrl == headlessCaptureUrl || completedUrl.isNotBlank()) {
+            if (shouldClearHeadlessCaptureUrl(headlessCaptureUrl, completedUrl)) {
                 headlessCaptureUrl = null
             }
         },
     )
 
 }
+
+internal fun shouldClearHeadlessCaptureUrl(activeCaptureUrl: String?, completedUrl: String): Boolean =
+    activeCaptureUrl?.trim()?.takeIf { it.isNotBlank() } == completedUrl.trim().takeIf { it.isNotBlank() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
